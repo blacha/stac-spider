@@ -6,7 +6,6 @@ import { StacSpider } from '../spider.js';
 
 const spider = new StacSpider();
 
-const isFirst = true;
 
 const files = new Map<string, WriteStream>();
 
@@ -18,6 +17,7 @@ spider.on('collection', async (item: StacCollection, url: URL): Promise<unknown>
 
   const output = createWriteStream(`./output-features/features-${imageryName}.geojson`);
   files.set(imageryName, output);
+  return undefined
 });
 
 const polygons: unknown[] = [];

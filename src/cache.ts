@@ -75,7 +75,7 @@ export const Cache = {
     try {
       const buf = await readFile(reqId);
 
-      return buf.buffer;
+      return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) as ArrayBuffer;
     } catch (e) {
       if (Cache.isFirstRequest) await mkdir('./cache', { recursive: true });
       Cache.isFirstRequest = false;
