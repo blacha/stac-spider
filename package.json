@@ -2,11 +2,15 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "lint": "eslint . --quiet --fix --ignore-path .gitignore"
+    "lint": "oxlint . --type-aware --fix && oxfmt . --write",
+    "check": "oxlint . --type-aware && oxfmt . --check"
   },
   "devDependencies": {
-    "@linzjs/style": "^5.1.0",
-    "@types/node": "^20.9.4"
+    "@types/node": "^20.9.4",
+    "oxfmt": "^0.60.0",
+    "oxlint": "^1.75.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.456.0",
