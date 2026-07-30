@@ -32,7 +32,7 @@ export async function main(spider: StacSpider): Promise<void> {
       }
 
       if (!arg.endsWith('.json')) throw new Error('Usage: node stac-spider :path_to_stac_json');
-      void spider.processUrl(fsa.toUrl(arg));
+      await spider.processUrl(fsa.toUrl(arg));
     }
     await spider.end();
     logger.info({ stats: spider.stats }, 'stac:done');

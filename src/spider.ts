@@ -23,7 +23,7 @@ export class StacSpider {
   q: ConcurrentQueue;
   maxQueueSize: number;
 
-  constructor(concurrency: number = 25, maxQueueSize = 25_000) {
+  constructor(concurrency: number = 25, maxQueueSize = 1000) {
     this.q = new ConcurrentQueue(concurrency);
     this.maxQueueSize = maxQueueSize;
 
@@ -32,6 +32,7 @@ export class StacSpider {
   }
 
   async end(): Promise<void> {
+    await this.q.join();
     await this.emit('end');
   }
 
@@ -52,11 +53,10 @@ export class StacSpider {
   async processUrl(url: URL): Promise<{ id: string } | null> {
     if (this.seen.has(url.href)) return null;
     this.seen.add(url.href);
-    await this.join();
 
-    if (url.pathname.endsWith('collection.json')) return this.q.push(() => this.processCollection(url));
-    if (url.pathname.endsWith('catalog.json')) return this.q.push(() => this.processCatalog(url));
-    return this.q.push(() => this.processItem(url));
+    if (url.pathname.endsWith('collection.json')) return this.q.push(this.processCollection.bind(this, url));
+    if (url.pathname.endsWith('catalog.json')) return this.q.push(this.processCatalog.bind(this, url));
+    return this.q.push(this.processItem.bind(this, url));
   }
 
   async processCollection(u: URL, recursive = true): Promise<StacCollection> {
@@ -83,7 +83,6 @@ export class StacSpider {
       }
     }
 
-    await this.join();
     return collection;
   }
 

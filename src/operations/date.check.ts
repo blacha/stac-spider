@@ -35,7 +35,12 @@ import { StacSpider } from '../spider.ts';
  */
 const spider = new StacSpider();
 
-const knownHosts = new Set(['linz-workflows-scratch', 'nz-imagery', 'nz-elevation', 'nz-coastal.s3-ap-southeast-2.amazonaws.com']);
+const knownHosts = new Set([
+  'linz-workflows-scratch',
+  'nz-imagery',
+  'nz-elevation',
+  'nz-coastal.s3-ap-southeast-2.amazonaws.com',
+]);
 
 const ByCreated = new Map();
 const ByUpdated = new Map();

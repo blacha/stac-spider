@@ -13,6 +13,7 @@ export class ConcurrentQueue {
 
   /** Add a task to the queue */
   push<T>(cb: () => Promise<T>): Promise<T> {
+
     const taskId = this.taskCount++;
     const p = this.Q(cb).finally(() => {
       this.todo.delete(taskId);
@@ -25,12 +26,15 @@ export class ConcurrentQueue {
   onEmpty(cb: () => void): void {
     this.events.push(cb);
   }
+
   private emitEmpty(): void {
     for (const evt of this.events) evt();
   }
 
   /** Wait for all tasks to finish */
   async join(): Promise<void> {
-    while (this.todo.size > 0) await Promise.all(this.todo.values());
+    while (this.todo.size > 0) {
+      await Promise.all(this.todo.values().take(100));
+    }
   }
 }
