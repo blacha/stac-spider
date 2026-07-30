@@ -1,11 +1,10 @@
-import './cn.fs.js';
+import './cn.fs.ts';
+import type { StacCatalog, StacCollection, StacItem } from 'stac-ts';
 
-import { StacCatalog, StacCollection, StacItem } from 'stac-ts';
-
-import { main } from './bin.js';
-import { Cache } from './cache.js';
-import { logger } from './log.js';
-import { ConcurrentQueue } from './queue.js';
+import { main } from './bin.ts';
+import { Cache } from './cache.ts';
+import { logger } from './log.ts';
+import { ConcurrentQueue } from './queue.ts';
 
 export interface StacEvents {
   catalog: [StacCatalog, URL];
@@ -80,7 +79,7 @@ export class StacSpider {
     if (recursive) {
       for (const link of collection.links) {
         if (link.rel !== 'item') continue;
-        this.processUrl(new URL(link.href, u));
+        void this.processUrl(new URL(link.href, u));
       }
     }
 
@@ -102,7 +101,7 @@ export class StacSpider {
 
     for (const link of catalog.links) {
       if (link.rel !== 'child') continue;
-      this.processUrl(new URL(link.href, u));
+      void this.processUrl(new URL(link.href, u));
     }
 
     return catalog;

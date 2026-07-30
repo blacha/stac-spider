@@ -1,8 +1,8 @@
 import { fsa } from '@chunkd/fs';
-import { StacCollection, StacItem } from 'stac-ts';
+import type { StacCollection, StacItem } from 'stac-ts';
 
-import { main } from '../bin.js';
-import { StacSpider } from '../spider.js';
+import { main } from '../bin.ts';
+import { StacSpider } from '../spider.ts';
 
 /**
  * Categorize all items and collections by the updated and created time stamps
@@ -35,7 +35,7 @@ import { StacSpider } from '../spider.js';
  */
 const spider = new StacSpider();
 
-const knownHosts = new Set(['linz-workflows-scratch', 'nz-imagery', 'nz-elevation']);
+const knownHosts = new Set(['linz-workflows-scratch', 'nz-imagery', 'nz-elevation', 'nz-coastal.s3-ap-southeast-2.amazonaws.com']);
 
 const ByCreated = new Map();
 const ByUpdated = new Map();
@@ -44,7 +44,7 @@ const collections = new Set();
 
 spider.on('collection', async (_item: StacCollection, url: URL): Promise<unknown> => {
   collections.add(url.href);
-  if (!knownHosts.has(url.hostname)) throw new Error('Unknown host');
+  if (!knownHosts.has(url.hostname)) throw new Error('Unknown host: ' + url.hostname);
   return true;
 });
 
@@ -86,4 +86,4 @@ spider.on('end', async () => {
   );
 });
 
-main(spider);
+void main(spider);

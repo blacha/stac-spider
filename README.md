@@ -6,7 +6,6 @@ Spider STAC collections concurrently processing the results
 
 see [./src/operations](./src/operations/)
 
-
 Dump all STAC documents from a collection.json and its children into a feature collection
 
 ```bash

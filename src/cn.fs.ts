@@ -4,7 +4,7 @@ import { FsAwsS3 } from '@chunkd/fs-aws';
 import * as mw from '@chunkd/middleware';
 import type { HttpRequest } from '@smithy/types';
 
-import { Cache } from './cache.js';
+import { Cache } from './cache.ts';
 
 fsa.register('s3://', new FsAwsS3(new S3Client()));
 fsa.register('https://', new FsHttp());

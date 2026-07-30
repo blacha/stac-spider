@@ -1,8 +1,9 @@
-import { fsa } from '@chunkd/fs';
-import { SourceCallback, SourceRequest } from '@chunkd/source';
 import { mkdir, readFile, writeFile } from 'fs/promises';
 
-import { logger } from './log.js';
+import { fsa } from '@chunkd/fs';
+import type { SourceCallback, SourceRequest } from '@chunkd/source';
+
+import { logger } from './log.ts';
 
 export const FetchError = 'StacSpider__FetchError__';
 

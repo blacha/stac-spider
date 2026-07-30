@@ -1,8 +1,8 @@
 import { fsa } from '@chunkd/fs';
 
-import { FetchError } from '../cache.js';
-import { logger } from '../log.js';
-import { StacSpider } from '../spider.js';
+import { FetchError } from '../cache.ts';
+import { logger } from '../log.ts';
+import { StacSpider } from '../spider.ts';
 
 const spider = new StacSpider();
 
@@ -32,7 +32,7 @@ spider.on('catalog', async (cat, url) => {
     const currentCount = HostCount.get(url.hostname) ?? 0;
     if (Math.random() * currentCount > MaxRandom) break;
 
-    spider.processUrl(new URL(l.href, url));
+    void spider.processUrl(new URL(l.href, url));
     HostCount.set(url.hostname, currentCount + 1);
   }
   return false;
@@ -48,7 +48,7 @@ spider.on('collection', async (col, url) => {
     const currentCount = HostCount.get(url.hostname) ?? 0;
     if (Math.random() * currentCount > MaxRandom) break;
 
-    spider.processUrl(new URL(l.href, url));
+    void spider.processUrl(new URL(l.href, url));
     HostCount.set(url.hostname, currentCount + 1);
   }
   return false;
@@ -81,7 +81,7 @@ async function main(): Promise<void> {
   for (const t of publicCatalogs) {
     const url = new URL(t.url);
     if (skip.has(url.hostname)) continue;
-    spider.processUrl(url).then((f) => {
+    void spider.processUrl(url).then((f) => {
       if (f?.id === FetchError) {
         logger.fatal({ url: t.url, slug: t.slug }, 'failed');
       }
@@ -89,4 +89,4 @@ async function main(): Promise<void> {
   }
 }
 
-main();
+void main();

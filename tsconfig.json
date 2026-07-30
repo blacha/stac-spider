@@ -1,9 +1,7 @@
 {
   // "extends": "@linzjs/style/tsconfig.base.json",
   "compilerOptions": {
-    "lib": [
-      "ESNext"
-    ],
+    "lib": ["ESNext"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "allowSyntheticDefaultImports": true,
@@ -33,8 +31,5 @@
     "sourceMap": true,
     "noEmit": true
   },
-  "exclude": [
-    "dist/",
-    "node_modules/"
-  ]
+  "exclude": ["dist/", "node_modules/"]
 }

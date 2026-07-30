@@ -1,11 +1,12 @@
-import { createWriteStream, WriteStream } from 'fs';
-import { StacCollection, StacItem } from 'stac-ts';
+import type { WriteStream } from 'fs';
+import { createWriteStream } from 'fs';
 
-import { main } from '../bin.js';
-import { StacSpider } from '../spider.js';
+import type { StacCollection, StacItem } from 'stac-ts';
+
+import { main } from '../bin.ts';
+import { StacSpider } from '../spider.ts';
 
 const spider = new StacSpider();
-
 
 const files = new Map<string, WriteStream>();
 
@@ -17,7 +18,7 @@ spider.on('collection', async (item: StacCollection, url: URL): Promise<unknown>
 
   const output = createWriteStream(`./output-features/features-${imageryName}.geojson`);
   files.set(imageryName, output);
-  return undefined
+  return undefined;
 });
 
 const polygons: unknown[] = [];
@@ -43,10 +44,10 @@ spider.on('item', async (item: StacItem, url: URL): Promise<void> => {
 spider.on('end', async () => {
   console.log('END');
   //  console.log(pc.union(polygons));
-  for (const [_, output] of files) {
+  for (const [, output] of files) {
     await new Promise((r) => output.close(r));
     //writeFileSync(`./output-features/polygon-${key}.geojson`, JSON.stringify(toFeatureMultiPolygon(pc.union(polygons))));
   }
 });
 
-main(spider);
+void main(spider);
