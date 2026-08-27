@@ -71,10 +71,7 @@ export class StacSpider {
     logger.info({ url: u.href, title: collection.title, q: this.q.todo.size }, 'fetch:collection:done');
 
     const isAbort = await this.emit('collection', collection, u);
-    if (isAbort === false) {
-      await this.join();
-      return collection;
-    }
+    if (isAbort === false) return collection;
 
     if (recursive) {
       for (const link of collection.links) {
@@ -93,10 +90,7 @@ export class StacSpider {
     const catalog = await Cache.readJson<StacCatalog>(u);
     logger.info({ url: u.href, title: catalog.title, q: this.q.todo.size }, 'fetch:catalog:done');
     const isAbort = await this.emit('catalog', catalog, u);
-    if (isAbort === false) {
-      await this.join();
-      return catalog;
-    }
+    if (isAbort === false) return catalog;
 
     for (const link of catalog.links) {
       if (link.rel !== 'child') continue;
@@ -108,6 +102,7 @@ export class StacSpider {
 
   async getCollection(_item: StacItem | undefined, itemUrl: URL): Promise<StacCollection> {
     const collectionPath = new URL('collection.json', itemUrl);
+
     let collectionFetch = this.collections.get(collectionPath.href);
     if (collectionFetch == null) {
       collectionFetch = this.processCollection(collectionPath, false);

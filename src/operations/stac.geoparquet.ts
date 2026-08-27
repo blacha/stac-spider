@@ -13,9 +13,7 @@ import { StacSpider } from '../spider.ts';
 
 const execFileAsync = promisify(execFile);
 
-const CatalogKey = 'catalog';
 const CollectionsKey = 'collections';
-
 
 const spider = new StacSpider();
 const streams = new Map<string, WriteStream>();
@@ -26,7 +24,7 @@ const ArgTargetFolder =
     ?.split('=')
     .at(-1) ?? './output-geoparquet/';
 
-const ArgFetchItems = process.argv.includes('--items')
+const ArgFetchItems = process.argv.includes('--items');
 
 function getOrCreateStream(key: string): WriteStream {
   let stream = streams.get(key);
@@ -141,7 +139,6 @@ export function collectionToStacItem(collection: StacCollection, url: URL): Stac
 }
 
 spider.on('collection', async (collection: StacCollection, url: URL): Promise<boolean> => {
-
   collection['$source'] = url.href;
   writeToStream(CollectionsKey, JSON.stringify(collectionToStacItem(collection, url)) + '\n');
 
@@ -189,7 +186,7 @@ spider.on('item', async (item: StacItem, url: URL): Promise<void> => {
       item.properties[propKey] = value;
     }
   }
-  if (item['$source'] == null) throw new Error('Missing source')
+  if (item['$source'] == null) throw new Error('Missing source');
 
   const jsonLine = JSON.stringify(item) + '\n';
 
@@ -204,10 +201,19 @@ async function convertToParquet(key: string): Promise<void> {
     const fileStat = await stat(geojsonPath).catch(() => null);
     if (fileStat == null || fileStat.size === 0) {
       logger.warn({ key, geojsonPath }, 'geoparquet:skip_empty');
-      if (fileStat != null) await unlink(geojsonPath).catch(() => { });
+      if (fileStat != null) await unlink(geojsonPath).catch(() => {});
       return;
     }
-    await execFileAsync('ogr2ogr', ['-f', 'Parquet', '-lco', 'compress=zstd', '-lco', 'zstd_level=9', parquetPath, geojsonPath]);
+    await execFileAsync('ogr2ogr', [
+      '-f',
+      'Parquet',
+      '-lco',
+      'compress=zstd',
+      '-lco',
+      'zstd_level=9',
+      parquetPath,
+      geojsonPath,
+    ]);
     logger.info({ key, parquetPath }, 'geoparquet:converted');
   } catch (err) {
     logger.error({ key, geojsonPath, parquetPath, err: String(err) }, 'geoparquet:convert:failed');
