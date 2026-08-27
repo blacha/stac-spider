@@ -13,7 +13,6 @@ export class ConcurrentQueue {
 
   /** Add a task to the queue */
   push<T>(cb: () => Promise<T>): Promise<T> {
-
     const taskId = this.taskCount++;
     const p = this.Q(cb).finally(() => {
       this.todo.delete(taskId);
