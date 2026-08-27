@@ -14,21 +14,25 @@ import { StacSpider } from '../spider.ts';
 const execFileAsync = promisify(execFile);
 
 const CatalogKey = 'catalog';
+const CollectionsKey = 'collections';
+
 
 const spider = new StacSpider();
 const streams = new Map<string, WriteStream>();
 
-const targetFolder =
+const ArgTargetFolder =
   process.argv
     .find((f) => f.startsWith('--target='))
     ?.split('=')
     .at(-1) ?? './output-geoparquet/';
 
+const ArgFetchItems = process.argv.includes('--items')
+
 function getOrCreateStream(key: string): WriteStream {
   let stream = streams.get(key);
   if (stream == null) {
     const safeKey = key.replace(/[/\\?%*:|"<>]/g, '_');
-    const filePath = `${targetFolder}/${safeKey}.geojson`;
+    const filePath = `${ArgTargetFolder}/${safeKey}.geojson`;
     stream = createWriteStream(filePath);
     streams.set(key, stream);
     logger.info({ key, filePath }, 'stream:created');
@@ -106,7 +110,6 @@ export function collectionToStacItem(collection: StacCollection, url: URL): Stac
     'item',
     'items',
     'stac_extensions',
-    '$source',
     'title',
     'description',
     'license',
@@ -127,24 +130,23 @@ export function collectionToStacItem(collection: StacCollection, url: URL): Stac
     geometry,
     bbox,
     properties,
-    links: collection.links ?? [],
+    links: [], //  collection.links ?? [],
     assets: collection.assets ?? {},
     stac_extensions: collection.stac_extensions ?? [],
   };
+
+  item['$source'] = url.href;
 
   return item;
 }
 
 spider.on('collection', async (collection: StacCollection, url: URL): Promise<boolean> => {
-  const hasItemLinks = collection.links?.some((l) => l.rel === 'item');
-  if (!hasItemLinks) {
-    const item = collectionToStacItem(collection, url);
-    const collectionId = collection.id ?? 'unknown';
-    const jsonLine = JSON.stringify(item) + '\n';
-    writeToStream(collectionId, jsonLine);
-    writeToStream(CatalogKey, jsonLine);
-  }
-  return true;
+
+  collection['$source'] = url.href;
+  writeToStream(CollectionsKey, JSON.stringify(collectionToStacItem(collection, url)) + '\n');
+
+  if (ArgFetchItems) return true;
+  return false;
 });
 
 let itemCount = 0;
@@ -157,9 +159,6 @@ spider.on('item', async (item: StacItem, url: URL): Promise<void> => {
 
   // Ensure item collection field is populated
   if (item.collection == null) item.collection = collectionId;
-
-  // Label item with host
-  item.properties['$source'] = url.href;
 
   // Clean up null datetime for STAC GeoParquet compatibility
   if (item.properties.datetime == null) delete item.properties.datetime;
@@ -175,7 +174,6 @@ spider.on('item', async (item: StacItem, url: URL): Promise<void> => {
     'item',
     'items',
     'stac_extensions',
-    '$source',
   ]);
 
   for (const [key, value] of Object.entries(collection)) {
@@ -191,25 +189,25 @@ spider.on('item', async (item: StacItem, url: URL): Promise<void> => {
       item.properties[propKey] = value;
     }
   }
+  if (item['$source'] == null) throw new Error('Missing source')
 
   const jsonLine = JSON.stringify(item) + '\n';
 
   writeToStream(collectionId, jsonLine);
-  writeToStream(CatalogKey, jsonLine);
 });
 
 async function convertToParquet(key: string): Promise<void> {
   const safeKey = key.replace(/[/\\?%*:|"<>]/g, '_');
-  const geojsonPath = `${targetFolder}/${safeKey}.geojson`;
-  const parquetPath = `${targetFolder}/${safeKey}.parquet`;
+  const geojsonPath = `${ArgTargetFolder}/${safeKey}.geojson`;
+  const parquetPath = `${ArgTargetFolder}/${safeKey}.parquet`;
   try {
     const fileStat = await stat(geojsonPath).catch(() => null);
     if (fileStat == null || fileStat.size === 0) {
       logger.warn({ key, geojsonPath }, 'geoparquet:skip_empty');
-      if (fileStat != null) await unlink(geojsonPath).catch(() => {});
+      if (fileStat != null) await unlink(geojsonPath).catch(() => { });
       return;
     }
-    await execFileAsync('ogr2ogr', ['-f', 'Parquet', parquetPath, geojsonPath]);
+    await execFileAsync('ogr2ogr', ['-f', 'Parquet', '-lco', 'compress=zstd', '-lco', 'zstd_level=9', parquetPath, geojsonPath]);
     logger.info({ key, parquetPath }, 'geoparquet:converted');
   } catch (err) {
     logger.error({ key, geojsonPath, parquetPath, err: String(err) }, 'geoparquet:convert:failed');
@@ -230,6 +228,6 @@ spider.on('end', async () => {
   logger.info({ totalParquetFiles: keys.length }, 'geoparquet:all_converted');
 });
 
-await mkdir(targetFolder, { recursive: true });
+await mkdir(ArgTargetFolder, { recursive: true });
 
 void main(spider);
